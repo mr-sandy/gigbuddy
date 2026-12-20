@@ -70,8 +70,8 @@ literals in `infra/bin/gigbuddy.ts` — these are public DNS values, fine to com
 
 ## 2. CDK bootstrap both regions
 
-CloudFront's ACM certificate and the CloudFront-scoped WAF web ACL must live
-in `us-east-1`. Everything else lives in `eu-west-2`. Bootstrap both:
+CloudFront's ACM certificate must live in `us-east-1`. Everything else lives
+in `eu-west-2`. Bootstrap both:
 
 ```
 export AWS_PROFILE=gigbuddy-admin    # or use AWS SSO
@@ -119,7 +119,7 @@ Order matters for cross-stack references:
 pnpm -F infra exec cdk deploy GigbuddyData
 pnpm -F infra exec cdk deploy GigbuddyApi
 pnpm -F infra exec cdk deploy GigbuddyCi
-pnpm -F infra exec cdk deploy GigbuddyWebCert     # us-east-1 cert + WAF
+pnpm -F infra exec cdk deploy GigbuddyWebCert     # us-east-1 cert
 pnpm -F infra exec cdk deploy GigbuddyWeb         # eu-west-2 distribution
 pnpm -F infra exec cdk deploy GigbuddyObservability
 ```

@@ -12,7 +12,6 @@ describe('WebStack', () => {
       hostedZoneId: 'Z0000000000000000000',
       hostedZoneName: 'cormie.com',
       certificateArn: 'arn:aws:acm:us-east-1:111111111111:certificate/abc',
-      wafArn: 'arn:aws:wafv2:us-east-1:111111111111:global/webacl/test/abc',
       lambdaFunctionArn: 'arn:aws:lambda:eu-west-2:111111111111:function:gigbuddy-api',
       lambdaFunctionUrlDomain: 'abcdef.lambda-url.eu-west-2.on.aws',
     });
@@ -47,6 +46,13 @@ describe('WebStack', () => {
           }),
         ]),
       }),
+    });
+  });
+
+  it('attaches no WAF web ACL to the distribution', () => {
+    const template = synth();
+    template.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({ WebACLId: Match.absent() }),
     });
   });
 

@@ -3050,3 +3050,24 @@ that a page being too short to scroll doesn't nudge everything sideways.
 3. No change on overlay-scrollbar devices (iPhone). No change to `infra/`.
 4. `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
 5. Deployed to gig.cormie.com via the normal pipeline.
+
+**Decisions, 2026-12-20:**
+- The CloudFront WAF web ACL (one IP rate-limit rule) costs about $6/mo at list price, more
+  than the rest of the stack. The auth gate, Lambda reserved concurrency and Budgets alarms
+  already bound the risk. Remove it. The Function URL lock stays a separate deferred item.
+
+### Story 7.34: Remove the WAF
+
+As Sandy, I want the WAF web ACL gone from GigBuddy's AWS stacks, so that I'm not paying about
+$6 a month for a rate limit the app doesn't need.
+
+**Acceptance criteria**
+1. `GigbuddyWebCert` creates only the ACM certificate: no web ACL, no `wafArn`, no `WafArn`
+   output.
+2. The CloudFront distribution has no web ACL; everything else on it is unchanged.
+3. Comments and docs (architecture.md cost and guardrail sections, bootstrap runbook) no longer
+   describe a WAF.
+4. No change to `web/`, `api/` or `shared/` behaviour.
+5. `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+6. Deployed: `GigbuddyWeb` first (detaching the ACL), then the normal pipeline; the run is
+   green and no GigBuddy web ACL remains in us-east-1.

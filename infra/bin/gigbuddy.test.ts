@@ -40,7 +40,6 @@ describe('CDK App composition', () => {
       hostedZoneId: 'Z0000000000000000000',
       hostedZoneName,
       certificateArn: cert.certificateArn,
-      wafArn: cert.wafArn,
       lambdaFunctionArn: api.functionArn,
       lambdaFunctionUrlDomain: api.functionUrlDomain,
     });

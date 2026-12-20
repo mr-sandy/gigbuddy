@@ -1,5 +1,5 @@
 import { App } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Template } from 'aws-cdk-lib/assertions';
 import { describe, it } from 'vitest';
 import { WebCertStack } from './web-cert-stack.js';
 
@@ -22,26 +22,8 @@ describe('WebCertStack', () => {
     });
   });
 
-  it('creates a CLOUDFRONT-scoped WAFv2 web ACL with one IP rate-limit rule at 500/5min returning 429', () => {
+  it('creates no WAF web ACL', () => {
     const template = synth();
-    template.hasResourceProperties('AWS::WAFv2::WebACL', {
-      Scope: 'CLOUDFRONT',
-      Rules: [
-        Match.objectLike({
-          Name: 'RateLimit',
-          Statement: {
-            RateBasedStatement: {
-              AggregateKeyType: 'IP',
-              Limit: 500,
-            },
-          },
-          Action: {
-            Block: {
-              CustomResponse: { ResponseCode: 429 },
-            },
-          },
-        }),
-      ],
-    });
+    template.resourceCountIs('AWS::WAFv2::WebACL', 0);
   });
 });

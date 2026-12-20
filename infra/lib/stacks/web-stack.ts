@@ -27,7 +27,6 @@ export interface WebStackProps extends StackProps {
   hostedZoneId: string;
   hostedZoneName: string;
   certificateArn: string;
-  wafArn: string;
   lambdaFunctionArn: string;
   lambdaFunctionUrlDomain: string;
 }
@@ -67,7 +66,6 @@ export class WebStack extends Stack {
     this.distribution = new Distribution(this, 'Dist', {
       domainNames: [props.subdomain],
       certificate,
-      webAclId: props.wafArn,
       minimumProtocolVersion: SecurityPolicyProtocol.TLS_V1_2_2021,
       defaultRootObject: 'index.html',
       defaultBehavior: {
@@ -120,7 +118,7 @@ export class WebStack extends Stack {
     });
 
     // Function URL lock: only this distribution can invoke the Lambda Function URL.
-    // Direct hits to the Function URL hostname (bypassing CloudFront + WAF) return 403.
+    // Direct hits to the Function URL hostname (bypassing CloudFront) return 403.
     new CfnPermission(this, 'FurlInvokeFromCloudFront', {
       action: 'lambda:InvokeFunctionUrl',
       functionName: props.lambdaFunctionArn,

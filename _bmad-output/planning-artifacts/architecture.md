@@ -383,7 +383,7 @@ pk = BAND#<bandId>, sk = SETLIST#<setlistId>
 - **DynamoDB over RDS:** ~$0.20 vs ~$13/mo idle; eliminates patching/snapshot operational tax
 - **No VPC:** saves $35/mo NAT Gateway or ~$8/mo per VPC endpoint
 - **SSM Parameter Store over Secrets Manager:** free vs $0.40/secret/mo; no rotation requirement
-- **CloudFront WAF rate-limit rule (added):** ~$1/mo + per-request — bounds opportunistic scanning damage. Justified against C1.2.
+- **No WAF:** removed 2026-12-20 (Story 7.34). A web ACL with one rate-limit rule cost about $6/mo at list price, more than everything else here; the auth gate, Lambda reserved concurrency and Budgets alarms already bound the risk.
 
 **Nothing in this shape is materially more expensive than the cheapest viable alternative.**
 
@@ -391,7 +391,6 @@ pk = BAND#<bandId>, sk = SETLIST#<setlistId>
 
 - **AWS Budgets alarms:** email Sandy at $5/mo and $20/mo thresholds. Free.
 - **Lambda reserved concurrency = 50:** caps blast radius if a bug or attack spikes invocations
-- **CloudFront WAF rate-limit rule:** 100 requests per IP per 5 min, returning 429. Defeats opportunistic scanning of the subdomain.
 - **CloudWatch Logs retention explicit:** Lambda logs 14 days, CloudFront access logs 30 days. Prevents indefinite log growth.
 - **AWS Backup vault retention capped** at 365 days with cold-storage transition (already in Decision 3).
 - **DynamoDB on-demand billing** scales linearly with usage; combined with reserved Lambda concurrency, the upper bound is bounded.
@@ -1004,14 +1003,12 @@ gigbuddy/
 │   ├── bin/
 │   │   └── gigbuddy.ts                     # CDK app entry
 │   ├── lib/
-│   │   ├── stacks/
-│   │   │   ├── data-stack.ts               # DDB + PITR + AWS Backup + DeletionProtection
-│   │   │   ├── api-stack.ts                # Lambda Function URL + IAM + SSM params
-│   │   │   ├── web-stack.ts                # S3 + CloudFront + ACM + Route 53 + CAA + WAF
-│   │   │   ├── observability-stack.ts      # CloudTrail + Budgets alarms
-│   │   │   └── ci-stack.ts                 # OIDC role for GitHub Actions
-│   │   └── constructs/
-│   │       └── rate-limit-waf.ts
+│   │   └── stacks/
+│   │       ├── data-stack.ts               # DDB + PITR + AWS Backup + DeletionProtection
+│   │       ├── api-stack.ts                # Lambda Function URL + IAM + SSM params
+│   │       ├── web-stack.ts                # S3 + CloudFront + ACM + Route 53 + CAA
+│   │       ├── observability-stack.ts      # CloudTrail + Budgets alarms
+│   │       └── ci-stack.ts                 # OIDC role for GitHub Actions
 │   ├── scripts/
 │   │   └── blackout-check.ts               # two-stage blackout check (used by CI)
 │   ├── runbooks/
@@ -1232,7 +1229,7 @@ Comprehensive walk of every PRD FR + NFR against the architecture; internal cohe
 
 **Key strengths:**
 - Performance Mode invariants make gig-night reliability architecturally enforceable, not just a UX prayer
-- Cost shape bounded by design (~$1.55/mo with explicit guardrails: Budgets, Lambda reserved concurrency, WAF rate-limit, log retention)
+- Cost shape bounded by design (~$1.55/mo with explicit guardrails: Budgets, Lambda reserved concurrency, log retention)
 - LWW sync model + outbox specified to pseudocode level — AI agents can implement consistently
 - V2 evolution paths documented (multi-Band registry, soft-delete, last-played denorm, distant multi-user); no migration debt
 - Embedded-Setlist data model serves both V1 reads and V2 analytics without re-shaping

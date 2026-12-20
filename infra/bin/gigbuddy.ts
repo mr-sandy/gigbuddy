@@ -65,7 +65,6 @@ new WebStack(app, 'GigbuddyWeb', {
   hostedZoneId: hostedZoneId as string,
   hostedZoneName,
   certificateArn: cert.certificateArn,
-  wafArn: cert.wafArn,
   lambdaFunctionArn: api.functionArn,
   lambdaFunctionUrlDomain: api.functionUrlDomain,
 });

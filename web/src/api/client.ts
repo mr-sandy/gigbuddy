@@ -72,7 +72,7 @@ export async function apiFetch<TSchema extends z.ZodTypeAny>(
     }
   }
   if (res.status === 401) {
-    // Early-return before parsing: a 401 body may be non-JSON (CDN/WAF HTML).
+    // Early-return before parsing: a 401 body may be non-JSON (CDN HTML).
     // Parsing it against a data schema would throw and obscure the auth event.
     if (wasNetworkSuccess && unauthorizedHandler) {
       unauthorizedHandler();
