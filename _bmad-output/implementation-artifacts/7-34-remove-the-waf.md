@@ -1,6 +1,6 @@
 # Story 7.34: Remove the WAF
 
-Status: review
+Status: done
 
 <!-- Source: conversation with Sandy, 2026-12-20 (epics.md "Decisions, 2026-12-20"):
      the CloudFront WAF web ACL costs about $6/mo at list price (web ACL $5 + rule $1 +
@@ -193,3 +193,4 @@ Claude Opus 5.5
 
 - 2026-12-20: Story created.
 - 2026-12-20: Removed the WAF web ACL (stacks, tests, docs). GigbuddyWeb deployed exclusively to detach it.
+- 2026-12-20: Deployed 230eeb4; Actions run 50569519313 green, GigbuddyWebCert UPDATE_COMPLETE, no web ACLs left in us-east-1, site 200. Status → done.
