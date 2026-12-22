@@ -1,5 +1,5 @@
 # generated: 2026-06-09
-# last_updated: 2026-12-20 (7.34 done)
+# last_updated: 2026-12-21 (7.35, 7.36 ready-for-dev)
 # last_status_change: 2026-06-19
 # project: gigbuddy
 # project_key: NOKEY
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-06-09
-last_updated: 2026-12-20 (7.34 done)
+last_updated: 2026-12-21 (7.35, 7.36 ready-for-dev)
 project: gigbuddy
 project_key: NOKEY
 tracking_system: file-system
@@ -130,4 +130,6 @@ development_status:
   7-32-new-app-icon: done
   7-33-steady-width-on-desktop: done
   7-34-remove-the-waf: done
+  7-35-cost-guardrails: ready-for-dev
+  7-36-lock-the-api-to-cloudfront: ready-for-dev
   epic-7-retrospective: done

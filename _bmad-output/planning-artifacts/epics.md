@@ -3071,3 +3071,37 @@ $6 a month for a rate limit the app doesn't need.
 5. `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
 6. Deployed: `GigbuddyWeb` first (detaching the ACL), then the normal pipeline; the run is
    green and no GigBuddy web ACL remains in us-east-1.
+
+**Decisions, 2026-12-21:**
+- With the WAF gone, bound flood costs directly: API Lambda cap 50 → 10 (observed peak 4),
+  and hourly request alarms on the Lambda and CloudFront. Account-wide cost protection (Budgets,
+  Cost Anomaly Detection) moves to the new shared platform repo, `~/dev/cormie-platform`.
+- Lock the Lambda Function URL so only CloudFront can call it (OAC), replacing the
+  deferred-work fix that wouldn't have worked. 7.35 first, then 7.36.
+
+### Story 7.35: Cost guardrails
+
+As Sandy, I want a lower cap on the API and hourly traffic alarms, so that someone hammering gig.cormie.com can't quietly run up a big bill.
+
+**Acceptance criteria**
+1. API Lambda reserved concurrency is 10.
+2. A throttled request (429) never loses an edit: the outbox retries it.
+3. Email alarms: Lambda invocations > 1,000/hour; CloudFront requests > 20,000/hour.
+4. `architecture.md` cost guardrails updated.
+5. `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+6. Deployed via the normal pipeline; Sandy confirms the alarm subscription emails.
+
+### Story 7.36: Lock the API to CloudFront
+
+As Sandy, I want the API Lambda to answer only requests that come through gig.cormie.com, so
+that nobody can call its raw AWS address directly and run up Lambda charges.
+
+**Acceptance criteria**
+1. The Function URL uses IAM auth and only the GigBuddy CloudFront distribution (via Origin
+   Access Control) may call it.
+2. A direct request to the Function URL gets 403 without invoking the Lambda.
+3. Everything through gig.cormie.com works as before, including saves; requests with a body
+   carry `x-amz-content-sha256`.
+4. `deferred-work.md` marks the Function URL lock resolved.
+5. `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+6. Deployed at a time Sandy agrees; smoke tests green; one save checked on the live app.
